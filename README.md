@@ -4,8 +4,6 @@ A small C program that simulates how a food delivery platform decides **which ri
 deliver which order**. It is built for the *Data Structures Using C* course, CEP 3:
 *Adaptive Food Delivery Network Optimization*.
 
-The program is deliberately small so that every part can be explained and traced by hand.
-
 ---
 
 ## 1. The problem
