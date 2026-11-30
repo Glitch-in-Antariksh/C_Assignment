@@ -1,0 +1,83 @@
+CEP-3 DESIGN NOTE — PRESENTATION VERSION
+==========================================
+
+1. Overall approach
+-------------------
+The program is a small city-delivery simulation. City, restaurant, rider, order and SLA
+information are loaded from text files. The user does not need to enter all records.
+
+2. Data structures and why they are used
+-----------------------------------------
+A. Circular queue — incoming orders
+   New orders are stored in a circular queue. Enqueue and dequeue are O(1).
+   The queue uses O(N) array space for at most N orders in this prototype.
+   Limitation: the demonstration uses a fixed maximum of 100 orders.
+
+B. Binary min-heap — priority queue
+   Orders are selected by earliest SLA deadline:
+       deadline = order time + SLA for subscription tier
+   Premium, Standard and Basic SLA values are read from config.txt.
+   Equal deadlines are handled in input order (FIFO).
+   Insertion and removal are O(log N); viewing the heap array is O(N).
+   Limitation: this is a simplified deadline-based priority model, not a learned
+   customer-satisfaction model.
+
+C. Graph — city road network
+   The city is represented by a weighted adjacency matrix. Each vertex is a location
+   and each edge is a road with distance in kilometres.
+   Dijkstra's algorithm selects the shortest route.
+   With an adjacency matrix and linear minimum selection, time is O(V^2) and
+   storage is O(V^2). This is appropriate for the small illustrative city.
+   Limitation: the model uses static road distances; it does not use live traffic.
+
+D. Singly linked list — riders
+   Each rider is a node containing ID, current location, capacity and availability.
+   Traversing all riders to choose a suitable one is O(R).
+   Rider storage is O(R).
+   Limitation: this prototype does not use a separate rider hash table.
+
+3. Assignment rule
+------------------
+For each order removed from the heap:
+  1. Check that its restaurant is open.
+  2. Check riders one by one.
+  3. Ignore riders who are unavailable or whose remaining capacity is insufficient.
+  4. Calculate rider-to-restaurant and restaurant-to-customer shortest distances.
+  5. Estimate time = restaurant preparation time + 2 minutes per kilometre.
+  6. Select the eligible rider with the smallest estimated time.
+  7. If no rider or route is available, keep the order in the heap for a later retry.
+
+Assignment search costs O(R * V^2) with the current matrix-based shortest-path
+implementation. This is intentionally simple and easy to explain.
+
+4. Updates
+----------
+- Cancellation: releases the quantity from the assigned rider and retries pending orders.
+- Rider unavailable: assigned orders are returned to pending and the rider is marked down.
+- Rider available: the rider can be considered again.
+- Restaurant unavailable/available: pending orders are retried after the status changes.
+- Delivery completion: rider load is reduced, rider location is updated, and pending orders
+  are retried.
+
+5. Delay alert
+--------------
+The estimated delivery time is compared with the SLA for the order's subscription tier.
+If ETA exceeds that SLA, the program prints a delay alert and recommends notifying the
+customer. This is a rule-based estimate, not machine learning.
+
+6. Batching and scope decision
+------------------------------
+Rider capacity is enforced, and a rider may hold multiple orders as long as the total
+quantity does not exceed capacity. The prototype does not calculate an optimized
+multi-stop batch route. This is a deliberate scope reduction so the core queue, heap,
+graph and linked-list operations remain clear and demonstrable.
+
+7. Limitations and possible future work
+----------------------------------------
+- Fixed-size arrays are used for this small demonstration dataset.
+- No simulation clock; delivery completion is triggered manually.
+- No live GPS or traffic feed.
+- No global batch-route optimizer.
+- No 20,000-order performance benchmark.
+- A production system would require dynamic storage, robust file parsing, persistence,
+  concurrency, live traffic, and more advanced route optimization.

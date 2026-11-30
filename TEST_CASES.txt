@@ -1,0 +1,50 @@
+CEP-3 TEST CASES — MANUAL PRESENTATION CHECKLIST
+=================================================
+
+Use a copy of the project folder for destructive tests.
+
+TEST 1 — Normal assignment
+Input: Run menu option 4 with the supplied sample files.
+Expected: Orders enter the heap, and eligible riders are selected. Output includes rider,
+ETA, distance and route.
+
+TEST 2 — Rider has insufficient capacity
+Change every rider capacity in riders.txt to 1. Keep an order with quantity 2.
+Expected: That order cannot be assigned and remains pending in the heap.
+
+TEST 3 — No available rider
+Set the availability field of every rider in riders.txt to 0.
+Expected: No rider is assigned; pending orders remain in the heap.
+
+TEST 4 — Restaurant unavailable
+Set a restaurant's availability to 0 in restaurants.txt, then run the program.
+Expected: Orders for that restaurant remain pending. Use menu option 7 to reopen it;
+the program retries pending orders.
+
+TEST 5 — Cancellation
+Run option 4, then option 5 and enter an assigned order ID.
+Expected: Order becomes cancelled, its quantity is released from the rider, and pending
+orders are retried.
+
+TEST 6 — Rider unavailable / reassignment
+Run option 4, then option 6 and mark a rider who received an order as unavailable.
+Expected: That rider's assigned orders return to pending; the system attempts to assign
+them to another eligible rider.
+
+TEST 7 — Delivery completion
+Run option 4, then option 8 and enter an assigned order ID.
+Expected: Order becomes delivered, rider capacity is released, rider location changes to
+the customer location, and pending orders are retried.
+
+TEST 8 — No route
+In city_data.txt, remove roads connecting the restaurant/customer location to the rest of
+the network.
+Expected: No route is found; the order remains pending.
+
+TEST 9 — Duplicate order ID
+Duplicate an ID in orders.txt.
+Expected: Startup fails and reports the duplicate ID and line number.
+
+TEST 10 — Invalid menu input
+At the menu, type a letter instead of a number.
+Expected: Input buffer is cleared and the program returns to the menu.

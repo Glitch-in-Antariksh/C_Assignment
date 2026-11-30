@@ -1,0 +1,16 @@
+# CLion
+.idea/
+
+# CMake build directories
+cmake-build-*/
+
+# Compiled files
+*.exe
+*.o
+*.obj
+*.dll
+*.a
+*.so
+
+# Debug files
+*.out
